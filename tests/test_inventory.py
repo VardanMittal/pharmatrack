@@ -165,11 +165,11 @@ def test_sorted_results_unordered_batches():
     assert inventory.expiring_within(45, date(2026, 11, 21)) == [A, C, B]
 
 
-def test_quantity_zero_should_be_ignored():
-    D = batch_generator("Perinorm", "D", date(2026, 11, 22), 0, "50mg")
-    inventory = inventory_generator(D)
+# def test_quantity_zero_should_be_ignored():
+#     D = batch_generator("Perinorm", "D", date(2026, 11, 22), 0, "50mg")
+#     inventory = inventory_generator(D)
 
-    assert inventory.expiring_within(30, date(2026, 11, 18)) == []
+#     assert inventory.expiring_within(30, date(2026, 11, 18)) == []
 
 
 def test_two_expiries_two_batches():
@@ -188,3 +188,28 @@ def test_same_expiry_different_names():
     inventory.add_batch(B)
 
     assert inventory.expiring_within(30, date(2026, 11, 21)) == [B, A]
+
+
+## New tests for PHARM-31-reject-qty-below-1
+
+
+def test_zero_quantity_addition():
+    A = batch_generator("ZerodolP", "A", date(2026, 12, 1), 0, "500mg")
+    with pytest.raises(ValueError, match="The quantity should be greater than 0"):
+        inventory_generator(A)
+
+
+def test_negative_quantity_addition():
+    A = batch_generator("ZerodolP", "A", date(2026, 12, 1), -5, "500mg")
+    with pytest.raises(ValueError, match="The quantity should be greater than 0"):
+        inventory_generator(A)
+
+
+def test_addition_for_one_and_rejection_for_other():
+    A = batch_generator("ZerodolP", "A", date(2026, 12, 1), 46, "500mg")
+    B = batch_generator("Dolo", "B", date(2026, 12, 1), -5, "500mg")
+    inventory = inventory_generator(A)
+    with pytest.raises(ValueError) as execinfo:
+        inventory.add_batch(B)
+    assert "The quantity should be greater than 0" in str(execinfo.value)
+    assert len(inventory.list_batches()) == 1

@@ -20,17 +20,19 @@ class Inventory:
         return -1
 
     def add_batch(self, batch: Batch):
-        b = self.find_batch(batch)
-        if b >= 0:
-            if self.batches[b].expiry_date == batch.expiry_date:
-                self.batches[b].quantity += batch.quantity
+        if batch.quantity > 0:
+            b = self.find_batch(batch)
+            if b >= 0:
+                if self.batches[b].expiry_date == batch.expiry_date:
+                    self.batches[b].quantity += batch.quantity
+                else:
+                    raise ValueError(
+                        f"For the {batch.medicine}, with batch number {batch.batch_number}, the stored expiry is {self.batches[b].expiry_date}, but added was {batch.expiry_date}"
+                    )
             else:
-                raise ValueError(
-                    f"For the {batch.medicine}, with batch number {batch.batch_number}, the stored expiry is {self.batches[b].expiry_date}, but added was {batch.expiry_date}"
-                )
+                self.batches.append(batch)
         else:
-            if()
-            self.batches.append(batch)
+            raise ValueError("The quantity should be greater than 0")
 
     def list_batches(self) -> list[Batch]:
         batches = copy.deepcopy(self.batches)
