@@ -213,3 +213,49 @@ def test_addition_for_one_and_rejection_for_other():
         inventory.add_batch(B)
     assert "The quantity should be greater than 0" in str(execinfo.value)
     assert len(inventory.list_batches()) == 1
+
+
+## Tests for naming convention fixing
+
+def test_same_med_different_case_same_BNO():
+    A = batch_generator("ZerodolP", "A", date(2026, 12, 1), 56, "500mg")
+    B = batch_generator("zerodolp", "A", date(2026, 12, 1), 44, "500mg")
+
+    inventory = inventory_generator(A)
+    inventory.add_batch(B)
+
+    assert len(inventory.list_batches()) == 1
+    assert inventory.list_batches()[0].quantity == 100
+
+def test_same_med_different_case_same_BNO_different_expiry():
+    A = batch_generator("ZerodolP", "A", date(2026, 12, 1), 56, "500mg")
+    B = batch_generator("zerodolp", "A", date(2026, 12, 8), 44, "500mg")
+
+    inventory = inventory_generator(A)
+    with pytest.raises(ValueError) as execinfo:
+        inventory.add_batch(B)
+
+    assert "2026-12-1" in str(execinfo.value)
+    assert "2026-12-8" in str(execinfo.value)
+    assert str(B.medicine.name) in str(execinfo.value)
+    assert str(B.batch_number) in str(execinfo.value)
+
+
+def test_different_bno_same_med_differen_case():
+    A = batch_generator("ZerodolP", "A", date(2026, 12, 1), 56, "500mg")
+    B = batch_generator("zerodolp", "B", date(2026, 12, 1), 44, "500mg")
+
+    inventory = inventory_generator(A)
+    inventory.add_batch(B)
+
+    assert len(inventory.list_batches()) == 2
+
+
+def test_different_bno_case_same_med_different_case():
+    A = batch_generator("ZerodolP", "12b3d", date(2026, 12, 1), 56, "500mg")
+    B = batch_generator("zerodolp", "12B3D", date(2026, 12, 1), 44, "500mg")
+
+    inventory = inventory_generator(A)
+    inventory.add_batch(B)
+
+    assert len(inventory.list_batches()) == 2

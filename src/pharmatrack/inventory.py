@@ -13,7 +13,7 @@ class Inventory:
         for i in range(len(self.batches)):
             if (
                 (batch.batch_number == self.batches[i].batch_number)
-                and (batch.medicine.name == self.batches[i].medicine.name)
+                and (batch.medicine.name.lower().strip() == self.batches[i].medicine.name.lower().strip())
                 and (batch.medicine.strength == self.batches[i].medicine.strength)
             ):
                 return i
