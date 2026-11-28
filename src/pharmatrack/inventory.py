@@ -4,7 +4,6 @@ from datetime import date
 from pharmatrack.expiry import days_to_expiry
 from pharmatrack.models import Batch
 
-
 class Inventory:
     def __init__(self):
         self.batches = []
@@ -13,7 +12,7 @@ class Inventory:
         for i in range(len(self.batches)):
             if (
                 (batch.batch_number == self.batches[i].batch_number)
-                and (batch.medicine.name.lower().strip() == self.batches[i].medicine.name.lower().strip())
+                and (batch.medicine.name == self.batches[i].medicine.name)
                 and (batch.medicine.strength == self.batches[i].medicine.strength)
             ):
                 return i
@@ -30,7 +29,7 @@ class Inventory:
                         f"For the {batch.medicine}, with batch number {batch.batch_number}, the stored expiry is {self.batches[b].expiry_date}, but added was {batch.expiry_date}"
                     )
             else:
-                self.batches.append(batch)
+                self.batches.append(copy.deepcopy(batch))
         else:
             raise ValueError("The quantity should be greater than 0")
 

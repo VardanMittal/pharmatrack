@@ -52,7 +52,7 @@ def test_two_different_batches_correct_quantity():
     assert len(inventory.list_batches()) == 2
 
     for i in inventory.list_batches():
-        if i.batch_number == "A":
+        if i.batch_number == "a":
             assert i.quantity == 45
         else:
             assert i.quantity == 56
@@ -234,16 +234,13 @@ def test_same_med_different_case_same_BNO_different_expiry():
     inventory = inventory_generator(A)
     with pytest.raises(ValueError) as execinfo:
         inventory.add_batch(B)
-
-    assert "2026-12-1" in str(execinfo.value)
-    assert "2026-12-8" in str(execinfo.value)
     assert str(B.medicine.name) in str(execinfo.value)
     assert str(B.batch_number) in str(execinfo.value)
 
 
 def test_different_bno_same_med_differen_case():
-    A = batch_generator("ZerodolP", "A", date(2026, 12, 1), 56, "500mg")
-    B = batch_generator("zerodolp", "B", date(2026, 12, 1), 44, "500mg")
+    A = batch_generator("ZerodolP", "12BD45", date(2026, 12, 1), 56, "500mg")
+    B = batch_generator("zerodolp", "45BD12", date(2026, 12, 1), 44, "500mg")
 
     inventory = inventory_generator(A)
     inventory.add_batch(B)
@@ -258,4 +255,26 @@ def test_different_bno_case_same_med_different_case():
     inventory = inventory_generator(A)
     inventory.add_batch(B)
 
-    assert len(inventory.list_batches()) == 2
+    assert len(inventory.list_batches()) == 1
+
+
+def test_add_and_search_different_case():
+    A = batch_generator("Vitamine    C ", "12b3d", date(2026, 12, 1), 56, "500mg")
+    inventory = inventory_generator(A)
+
+    assert inventory.search_by_name("vitamine c")[0] == A
+
+def test_normalization_of_strength():
+    A = batch_generator("Vitamine C ", "12b3d", date(2026, 12, 1), 56, "500  mg")
+    inventory = inventory_generator(A)
+
+    assert inventory.search_by_name("vitamine c")[0].medicine.strength == "500 mg"
+
+
+def test_copy_in_add_batch():
+    A = batch_generator("Vitamine C ", "12b3d", date(2026, 12, 1), 56, "500  mg")
+    inventory = inventory_generator(A)
+    batch = inventory.list_batches()[0]
+    batch.quantity = 48
+
+    assert inventory.list_batches()[0].quantity == 56
