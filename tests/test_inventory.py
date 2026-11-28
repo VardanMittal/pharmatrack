@@ -124,8 +124,8 @@ def test_for_quantity_mutation():
 
     batches = inventory.list_batches()
 
-    batches[0].quantity = 69
-    assert inventory.list_batches()[0].quantity == 46
+    batches[1].quantity = 69
+    assert inventory.list_batches()[1].quantity == 46
 
 
 # Testing expiring within
@@ -217,6 +217,7 @@ def test_addition_for_one_and_rejection_for_other():
 
 ## Tests for naming convention fixing
 
+
 def test_same_med_different_case_same_BNO():
     A = batch_generator("ZerodolP", "A", date(2026, 12, 1), 56, "500mg")
     B = batch_generator("zerodolp", "A", date(2026, 12, 1), 44, "500mg")
@@ -226,6 +227,7 @@ def test_same_med_different_case_same_BNO():
 
     assert len(inventory.list_batches()) == 1
     assert inventory.list_batches()[0].quantity == 100
+
 
 def test_same_med_different_case_same_BNO_different_expiry():
     A = batch_generator("ZerodolP", "A", date(2026, 12, 1), 56, "500mg")
@@ -263,6 +265,7 @@ def test_add_and_search_different_case():
     inventory = inventory_generator(A)
 
     assert inventory.search_by_name("vitamine c")[0] == A
+
 
 def test_normalization_of_strength():
     A = batch_generator("Vitamine C ", "12b3d", date(2026, 12, 1), 56, "500  mg")

@@ -11,6 +11,7 @@ class Medicine:
         self.name = " ".join(self.name.split()).lower()
         self.strength = " ".join(self.strength.split()).lower()
 
+
 @dataclass
 class Batch:
     medicine: Medicine

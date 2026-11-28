@@ -4,6 +4,7 @@ from datetime import date
 from pharmatrack.expiry import days_to_expiry
 from pharmatrack.models import Batch
 
+
 class Inventory:
     def __init__(self):
         self.batches = []
@@ -35,13 +36,13 @@ class Inventory:
 
     def list_batches(self) -> list[Batch]:
         batches = copy.deepcopy(self.batches)
-        return batches
+        return self.sooner_first_sort(batches)
 
     def search_by_name(self, name: str):
         name = name.strip().lower()
         batches_with_name = []
         for b in self.batches:
-            if b.medicine.name.strip().lower().startswith(name):
+            if b.medicine.name.startswith(name):
                 batches_with_name.append(b)
         return batches_with_name
 
@@ -54,7 +55,10 @@ class Inventory:
 
             if days_left > 0 and days_left <= days and batch.quantity > 0:
                 expiring_batches.append(batch)
+        return self.sooner_first_sort(expiring_batches)
+
+    def sooner_first_sort(self, batches) -> list[Batch]:
         return sorted(
-            copy.deepcopy(expiring_batches),
+            copy.deepcopy(batches),
             key=lambda batch: (batch.expiry_date, batch.medicine.name.lower()),
         )
