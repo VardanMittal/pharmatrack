@@ -19,6 +19,12 @@ class Inventory:
                 return i
         return -1
 
+    def find_by_name(self,name:str)->int:
+        for i in range(len(self.batches)):
+            if(self.batches[i].medicine.name == name):
+                return i
+        return -1
+
     def add_batch(self, batch: Batch):
         if batch.quantity > 0:
             b = self.find_batch(batch)
