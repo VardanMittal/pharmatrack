@@ -2,7 +2,7 @@ import copy
 from datetime import date
 
 from pharmatrack.expiry import days_to_expiry
-from pharmatrack.models import Batch
+from pharmatrack.models import Batch, normalize_text
 
 
 class Inventory:
@@ -16,12 +16,6 @@ class Inventory:
                 and (batch.medicine.name == self.batches[i].medicine.name)
                 and (batch.medicine.strength == self.batches[i].medicine.strength)
             ):
-                return i
-        return -1
-
-    def find_by_name(self,name:str)->int:
-        for i in range(len(self.batches)):
-            if(self.batches[i].medicine.name == name):
                 return i
         return -1
 
@@ -45,12 +39,12 @@ class Inventory:
         return self.sooner_first_sort(batches)
 
     def search_by_name(self, name: str):
-        name = name.strip().lower()
+        name = normalize_text(name)
         batches_with_name = []
         for b in self.batches:
             if b.medicine.name.startswith(name):
                 batches_with_name.append(b)
-        return batches_with_name
+        return self.sooner_first_sort(batches_with_name)
 
     def expiring_within(self, days: int, today: date) -> list[Batch]:
         expiring_batches = []
@@ -66,5 +60,5 @@ class Inventory:
     def sooner_first_sort(self, batches) -> list[Batch]:
         return sorted(
             copy.deepcopy(batches),
-            key=lambda batch: (batch.expiry_date, batch.medicine.name.lower()),
+            key=lambda batch: (batch.expiry_date, batch.medicine.name),
         )

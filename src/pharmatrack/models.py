@@ -8,8 +8,8 @@ class Medicine:
     strength: str
 
     def __post_init__(self):
-        self.name = " ".join(self.name.split()).lower()
-        self.strength = " ".join(self.strength.split()).lower()
+        self.name = normalize_text(self.name)
+        self.strength = normalize_text(self.strength)
 
 
 @dataclass
@@ -21,3 +21,6 @@ class Batch:
 
     def __post_init__(self):
         self.batch_number = "".join(self.batch_number.split()).lower()
+
+
+normalize_text = lambda text: " ".join(text.split()).lower()
