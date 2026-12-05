@@ -1,5 +1,5 @@
 from pharmatrack.inputs import ask_text, ask_expiry, ask_quantity, ask_yes_no
-from pharmatrack.models import Batch, Medicine, normalize_text
+from pharmatrack.models import Batch, Medicine
 from pharmatrack.inventory import Inventory
 from pharmatrack.formatting import format_stock
 from datetime import date
@@ -42,3 +42,12 @@ def search_flow(inventory: Inventory, today: date, input_fn=input):
         print("No medicine found")
         return
     print(format_stock(batches))
+
+def expiring_soon_flow(inventory:Inventory, today:date, input_fn = input):
+    days = ask_quantity("Show medicines expiring within how many days?", input_fn)
+    expiring_batches = inventory.expiring_within(days, today)
+    if len(expiring_batches) == 0:
+        print(f"No medicine expires in the next {days} days")
+        return
+    print(f"Expiring in the next {days} days")
+    print(format_stock(expiring_batches))
