@@ -43,7 +43,8 @@ def search_flow(inventory: Inventory, today: date, input_fn=input):
         return
     print(format_stock(batches))
 
-def expiring_soon_flow(inventory:Inventory, today:date, input_fn = input):
+
+def expiring_soon_flow(inventory: Inventory, today: date, input_fn=input):
     days = ask_quantity("Show medicines expiring within how many days?", input_fn)
     expiring_batches = inventory.expiring_within(days, today)
     if len(expiring_batches) == 0:
@@ -52,7 +53,8 @@ def expiring_soon_flow(inventory:Inventory, today:date, input_fn = input):
     print(f"Expiring in the next {days} days")
     print(format_stock(expiring_batches))
 
-def run_menu(inventory:Inventory, today_fn=date.today, input_fn = input):
+
+def run_menu(inventory: Inventory, today_fn=date.today, input_fn=input):
     while True:
         today = today_fn()
         print("0. Exit the program")
@@ -66,12 +68,12 @@ def run_menu(inventory:Inventory, today_fn=date.today, input_fn = input):
             print("Goodbye, stopping the program")
             return
         elif user_input == "1":
-            add_batch_flow(inventory,today,input_fn)
+            add_batch_flow(inventory, today, input_fn)
         elif user_input == "2":
-            list_flow(inventory,today)
+            list_flow(inventory, today)
         elif user_input == "3":
-            search_flow(inventory,today,input_fn)
+            search_flow(inventory, today, input_fn)
         elif user_input == "4":
-            expiring_soon_flow(inventory,today,input_fn)
+            expiring_soon_flow(inventory, today, input_fn)
         else:
             print("Please enter a valid option.")
